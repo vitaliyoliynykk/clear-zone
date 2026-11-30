@@ -349,27 +349,35 @@ const DeviceDashboardPage: FC = () => {
         ref={containerRef}
         style={{ marginBottom: theme.spacing.sm }}
       >
-        <Flex justifyContent="space-between" alignItems="center">
+        <Flex justifyContent="space-between" alignItems="center" gap={3}>
           <Heading>Trend</Heading>
           {chartType === 'co2' && (
-            <Button
-              variant="solid"
-              size="sm"
-              colorPalette="teal"
-              disabled={!selectedModel}
-              onClick={() => {
-                if (selectedModel) {
-                  void dispatch(
-                    loadForecast({
-                      deviceId: module.device_id,
-                      model: selectedModel,
-                    })
-                  );
-                }
-              }}
-            >
-              Forecast
-            </Button>
+            <Flex alignItems="end" gap={2}>
+              {forecast.fetchedAt && selectedModel && (
+                <Box fontSize="sm" color="fg.muted">
+                  Loaded {formatDate(forecast.fetchedAt, 'time')} · Model:{' '}
+                  {selectedModel}
+                </Box>
+              )}
+              <Button
+                variant="solid"
+                size="sm"
+                colorPalette="teal"
+                disabled={!selectedModel}
+                onClick={() => {
+                  if (selectedModel) {
+                    void dispatch(
+                      loadForecast({
+                        deviceId: module.device_id,
+                        model: selectedModel,
+                      })
+                    );
+                  }
+                }}
+              >
+                Forecast
+              </Button>
+            </Flex>
           )}
         </Flex>
         <p style={{ marginBottom: theme.spacing.sm }}>
