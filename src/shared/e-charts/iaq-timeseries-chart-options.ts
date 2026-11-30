@@ -18,11 +18,13 @@ export const getIAQTimeseriosOptions = (
     .map(({ value }) => value)
     .filter((value): value is number => value !== null);
 
+  const forecastNumericValues = forecast.map(({ value }) => value);
+
   // TODO: Move forecast logic out of this method. It should care only about timeseries
-  let forecastValues: (number | Date | null)[][] = [];
+  let forecasts: (number | Date | null)[][] = [];
 
   if (forecast.length && forecastFetchedAt) {
-    forecastValues = [
+    forecasts = [
       values[values.length - 1],
       ...forecast.map(({ horizonMinutes, value }) => [
         new Date(forecastFetchedAt + horizonMinutes * 60_000),
@@ -31,7 +33,10 @@ export const getIAQTimeseriosOptions = (
     ];
   }
 
-  const minValue = numericValues.length ? Math.min(...numericValues) : 0;
+  const minValue = numericValues.length
+    ? Math.min(...numericValues, ...forecastNumericValues)
+    : 0;
+
   const missingDataAreas = getMissingDataAreas(data);
 
   return {
@@ -96,7 +101,7 @@ export const getIAQTimeseriosOptions = (
         name: `${config.name} - forecast`,
         type: 'line',
         smooth: true,
-        data: forecastValues,
+        data: forecasts,
         color: theme.colors.darkBlue,
         symbolSize: 4,
         lineStyle: {
