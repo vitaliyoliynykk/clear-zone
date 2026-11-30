@@ -141,16 +141,7 @@ const DeviceDashboardPage: FC = () => {
   }, [module, dispatch]);
 
   useEffect(() => {
-    if (!module) {
-      return;
-    }
-    if (chartType === 'co2' && selectedModel) {
-      void dispatch(
-        loadForecast({ deviceId: module.device_id, model: selectedModel })
-      );
-    } else {
-      dispatch(clearForecast());
-    }
+    dispatch(clearForecast());
   }, [chartType, module, selectedModel, dispatch]);
 
   const refreshDashboard = useCallback(() => {
@@ -166,17 +157,9 @@ const DeviceDashboardPage: FC = () => {
       })
     );
 
-    if (chartType === 'co2' && selectedModel) {
-      void dispatch(
-        loadForecast({ deviceId: module.device_id, model: selectedModel })
-      );
-    } else {
-      dispatch(clearForecast());
-    }
-
     void dispatch(loadLatestVocIndex(module._id));
     void dispatch(loadIaqScoresForModules([module.device_id]));
-  }, [chartTimeFilter, chartType, dispatch, module, selectedModel]);
+  }, [chartTimeFilter, chartType, dispatch, module]);
 
   useEffect(() => {
     const refreshWhenVisible = () => {
@@ -366,7 +349,29 @@ const DeviceDashboardPage: FC = () => {
         ref={containerRef}
         style={{ marginBottom: theme.spacing.sm }}
       >
-        <Heading>Trend</Heading>
+        <Flex justifyContent="space-between" alignItems="center">
+          <Heading>Trend</Heading>
+          {chartType === 'co2' && (
+            <Button
+              variant="solid"
+              size="sm"
+              colorPalette="teal"
+              disabled={!selectedModel}
+              onClick={() => {
+                if (selectedModel) {
+                  void dispatch(
+                    loadForecast({
+                      deviceId: module.device_id,
+                      model: selectedModel,
+                    })
+                  );
+                }
+              }}
+            >
+              Forecast
+            </Button>
+          )}
+        </Flex>
         <p style={{ marginBottom: theme.spacing.sm }}>
           How air quality metrics change over time
         </p>
