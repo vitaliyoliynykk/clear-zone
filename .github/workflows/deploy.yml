@@ -1,0 +1,38 @@
+name: Deploy Clear Zone Client
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-production
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Build application
+        run: |
+          export NVM_DIR="$HOME/.nvm"
+          source "$NVM_DIR/nvm.sh"
+
+          nvm use
+
+          pnpm install --frozen-lockfile
+          pnpm run build
+
+      - name: Deploy to Nginx
+        run: |
+          rsync -a --delete dist/ /var/www/clear-zone-client/
